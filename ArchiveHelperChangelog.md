@@ -21,6 +21,28 @@ the viewer relies on:
 Every change gets an entry and a bump of `Version`, and the default image tag in
 `deploy/compose/archive-helper.yml` must match it (checked by `tests/unit/helperVersion.spec.ts`).
 
+## [0.5.3] - Unreleased
+
+Works with viewer **0.5.x** and **0.6.x** (both accept `^0.5.0`). No settings change: pull the new
+image (`ARCHIVE_HELPER_TAG=0.5.3`, or the new `archive-helper.yml`) and restart the helper. No API
+change.
+
+### Security
+
+- Built with Go **1.27.5**, which fixes four vulnerabilities in Go's standard library that
+  `govulncheck` reports as reachable from the helper's code (Dependabot doesn't cover these):
+  GO-2026-7052 (CPU use in `net/http/httputil` with many trailers), GO-2026-7051 (CPU use in
+  `net/http` IDNA processing), GO-2026-7049 (`net/http` proxy connection reuse) and GO-2026-7038
+  (memory use in `encoding/json`). The Dockerfile's `golang:1.27-alpine` already resolves to
+  1.27.5; when building from source, use `docker compose build --pull` so an older cached Go image
+  isn't used.
+
+### Changed
+
+- `github.com/pierrec/lz4/v4` v4.1.27 → v4.1.35 (LZ4 in 7z, via sevenzip): its authors retracted
+  v4.1.27 because `Reader.WriteTo` could silently drop data. The helper never calls that method
+  directly, so its results were not affected. Also bumped in `third_party/sevenzip/go.mod`.
+
 ## [0.5.2] - 2026-11-15
 
 Works with viewer **0.5.x** and **0.6.x** (both accept `^0.5.0`); tested on OpenCloud 9.1.0 with
