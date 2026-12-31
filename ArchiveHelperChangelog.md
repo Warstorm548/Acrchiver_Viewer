@@ -21,7 +21,7 @@ the viewer relies on:
 Every change gets an entry and a bump of `Version`, and the default image tag in
 `deploy/compose/archive-helper.yml` must match it (checked by `tests/unit/helperVersion.spec.ts`).
 
-## [0.5.3] - Unreleased
+## [0.5.3] - 2026-12-30
 
 Works with viewer **0.5.x** and **0.6.x** (both accept `^0.5.0`). No settings change: pull the new
 image (`ARCHIVE_HELPER_TAG=0.5.3`, or the new `archive-helper.yml`) and restart the helper. No API
