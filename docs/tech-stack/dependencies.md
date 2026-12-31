@@ -29,7 +29,7 @@ whose npm build depends on Node's `Buffer` and can't run in a browser. License t
 | `@opencloud-eu/web-test-helpers` | ~8.2.2  | 8.2.2     | `mount`, `defaultPlugins` for tests                                                            |
 | `vue`                            | ^3.5.10 | 3.5.44    | Host-provided at runtime                                                                       |
 | `vue3-gettext`                   | 4.0.1   | 4.0.1     | `useGettext` (host-provided)                                                                   |
-| `vite`                           | ^8.0.3  | 8.3.5     | Build                                                                                          |
+| `vite`                           | ^8.0.3  | 8.3.8     | Build                                                                                          |
 | `vitest`                         | ^5.0.0  | 5.0.5     | Tests                                                                                          |
 | `happy-dom`                      | ^21.0.4 | 21.0.4    | Test DOM                                                                                       |
 | `@vue/test-utils`                | ^2.4.6  | 2.5.1     | Component mounting                                                                             |
@@ -46,13 +46,13 @@ whose npm build depends on Node's `Buffer` and can't run in a browser. License t
 
 | Module                          | Version | Role                                                                                                                                                                                                                                                           |
 | ------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go                              | 1.27    | Toolchain (`golang:1.27-alpine` in the Dockerfile; `~/.local/go` 1.27.4 on the dev machine; 1.27.4 since helper 0.5.2, GO-2026-6859)                                                                                                                           |
+| Go                              | 1.27    | Toolchain (`golang:1.27-alpine` in the Dockerfile; `~/.local/go` on the dev machine); built with 1.27.5 since helper 0.5.3                                                                                                                                     |
 | `github.com/ulikunitz/xz`       | v0.5.17 | Raw LZMA/LZMA2 (`lzma.Reader2`) for xz, legacy `.lzma`, ZIP and 7z; BSD-3-Clause ([notices](../../THIRD-PARTY-NOTICES.md)). Its own xz reader is **not** used (no dictionary limit, no BCJ filters)                                                            |
 | `github.com/bodgit/sevenzip`    | v1.6.5  | 7z (0.4.0); BSD-3-Clause. Used through a **patched copy** in `server/third_party/sevenzip` (`replace` in `go.mod`) that caps header counts and size ([zip-and-7z](../source/archive-helper/zip-and-7z.md)); its LZMA/LZMA2/PPMd/zstd/AES decoders are replaced |
 | `github.com/klauspost/compress` | v1.20.2 | zstd for ZIP (method 93) and 7z, window capped at 256 MiB; BSD-3-Clause                                                                                                                                                                                        |
 | `github.com/stangelandcl/ppmd`  | v0.1.1  | PPMd for 7z, memory checked first; MIT                                                                                                                                                                                                                         |
 
-Indirect (through sevenzip): brotli, lz4, bodgit/plumbing, bodgit/windows, golang-lru (MPL-2.0),
+Indirect (through sevenzip): brotli, lz4 (v4.1.35 since helper 0.5.3; v4.1.27 was retracted), bodgit/plumbing, bodgit/windows, golang-lru (MPL-2.0),
 afero, go4.org, golang.org/x/text (v0.43.0 since helper 0.5.1, GO-2026-6629); licenses in [notices](../../THIRD-PARTY-NOTICES.md). Deflate64
 is our own port of Go's `compress/flate` (`server/internal/deflate64`). gzip, bzip2, deflate, tar,
 CRC/SHA and HTTP come from Go's standard library; `archive/zip` only writes test files. The
@@ -79,33 +79,39 @@ OpenCloud's own web bundle, which these overrides can't change; fixes there ship
 Because the pins stay on one web UI line (`~8.2.2`), the fixed versions are forced with pnpm
 `overrides` in `pnpm-workspace.yaml`:
 
-| Package            | Pulled in by                                      | Forced to |
-| ------------------ | ------------------------------------------------- | --------- |
-| `axios`            | `@module-federation/dts-plugin` (extension-sdk)   | ^1.20.0   |
-| `adm-zip`          | `@module-federation/dts-plugin`                   | ^0.6.1    |
-| `ws`               | `@module-federation/dts-plugin`, `isomorphic-ws`  | ^8.21.0   |
-| `follow-redirects` | `axios`                                           | ^1.16.2   |
-| `minimatch`        | `webdav` (web-client, 9.x), ESLint (10.x)         | ^11.0.1   |
-| `fast-xml-parser`  | `web-client` 8.2.2, `webdav` (5.11.x)             | ^5.12.0   |
-| `glob`             | `js-beautify` (`@vue/test-utils`), `vue3-gettext` | ^14.0.2   |
+| Package                         | Pulled in by                                              | Forced to |
+| ------------------------------- | --------------------------------------------------------- | --------- |
+| `@module-federation/dts-plugin` | `@module-federation/vite` 1.14.2 (extension-sdk)          | ^2.9.7    |
+| `axios`                         | `web-client`                                              | ^1.22.0   |
+| `ws`                            | `@module-federation/dts-plugin`, `isomorphic-ws`          | ^8.23.4   |
+| `follow-redirects`              | `axios`                                                   | ^1.16.2   |
+| `minimatch`                     | `webdav` (web-client, 9.x), ESLint, `editorconfig` (10.x) | ^11.0.25  |
+| `fast-xml-parser`               | `web-client` 8.2.2, `webdav` (5.11.x)                     | ^5.12.0   |
+| `glob`                          | `js-beautify` (`@vue/test-utils`), `vue3-gettext`         | ^15.0.14  |
 
 The dts-plugin isn't run (the SDK sets `dts: false`). minimatch 11 keeps the `minimatch` export
 and the `matchBase` option that webdav uses. `fast-xml-parser` and `glob` were added in 0.6.0 for
-the 8.2.2 packages; glob 14 keeps the API `vue3-gettext` and `js-beautify` use (unit tests and
-`pnpm l10n:extract` pass). Still open: `deepmerge` 4.3.1 (low, used by
-`web-pkg`; no fixed release). Remove an override once its parent package ships the fix, for
+the 8.2.2 packages; glob 15 keeps the API `vue3-gettext` and `js-beautify` use (unit tests and
+`pnpm l10n:extract` pass).
+
+`dts-plugin` 2.3.1 is replaced as a whole (0.6.1) because its `node-schedule` loads
+`cron-parser/lib/date`, which the fixed `cron-parser` 5 no longer has, so `node-schedule`
+can't load with it. dts-plugin 2.8.0+ dropped `node-schedule`, and 2.9.7 also needs no
+`adm-zip` override. `vite` stays on 8.3.x in the lockfile (8.3.8 has the fix) because 8.4 changes
+the bundler (rolldown 1.6) and most of the built files.
+
+`pnpm audit` reports nothing as of 2026-12-30. Remove an override once its parent package ships the fix, for
 example when the pins move to a newer OpenCloud line.
 
 ## Known install warnings (harmless, upstream)
 
 `pnpm peers check` reports three unmet peers inside OpenCloud's own dependency tree:
 
-- `@module-federation/dts-plugin` wants `typescript ^4.9 || ^5` (we use 6; the SDK sets `dts: false`).
 - `focus-trap-vue` wants `focus-trap ^7` (8 installed via web-pkg).
-- `@tiptap/extension-table-of-contents` wants `@tiptap/core` 3.34.0 (3.32.0 installed via
+- `@tiptap/extension-table-of-contents` wants `@tiptap/core` and `@tiptap/pm` 3.34.0 (3.32.0 installed via
   web-pkg 8.2.2).
 
-Also two deprecated sub-dependencies (`cron-parser@4`, `node-domexception`). OpenCloud's own repo
+Also two deprecated sub-dependencies (`@tiptap/y-tiptap`, `node-domexception`). OpenCloud's own repo
 has the same tree.
 
 ## Removed in step 1

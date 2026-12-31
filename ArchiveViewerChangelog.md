@@ -32,6 +32,26 @@ ignored and the viewer stays in browser mode (an admin can override that with
 | 0.4.1  | 8.0.1     | 0.4.1  |
 | 0.4.0  | 8.0.1     | 0.4.0  |
 
+## [0.6.1] - Unreleased
+
+Supported OpenCloud versions: **9.1.0**. Works with helper **^0.5.0** (0.5.x); helper **0.5.3** is
+recommended (Go vulnerability fixes).
+
+### Security
+
+- Fixed all open Dependabot alerts and everything else `pnpm audit` reported (30 findings, now 0).
+  All of them were in devDependencies (build, lint and tests), none in the built extension:
+  - `vite` 8.3.5 → 8.3.8 (critical: code execution through a dev server exposed to the network).
+  - `cross-spawn` 7.0.6 → 7.1.2, `dompurify` 3.4.17 → 3.5.2, `postcss-selector-parser` 7.1.7 →
+    7.2.1 and `semver` 7.8.5 → 7.8.6, updated in the lockfile.
+  - `axios` 1.20 → 1.23, `ws` 8.22 → 8.23.4, `minimatch` 11.0.3 → 11.0.31 and `glob` 14 → 15.0.20,
+    through raised `pnpm-workspace.yaml` overrides.
+  - `cron-parser` 4 is gone: a new override moves `@module-federation/dts-plugin` from 2.3.1 to
+    2.9.7, which no longer uses `node-schedule` (the only package that needed it).
+
+No change in behaviour: apart from version and file hashes, the built files differ only in Vite's
+own CSS preload helper and one equivalent expression from the minifier.
+
 ## [0.6.0] - 2026-11-15
 
 Supported OpenCloud versions: **9.1.0**. Works with helper **^0.5.0** (0.5.x).
