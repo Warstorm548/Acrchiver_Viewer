@@ -42,7 +42,7 @@ half-working viewer.
   OpenCloud itself does. `status.version` / `versionstring` are a legacy ownCloud number (10.x).
 - `setup()` calls `checkCompatibility({ productVersion, config: applicationConfig })`:
   - supported → registers as usual;
-  - unsupported or unknown → **throws** with a message like "Archive Viewer 0.6.0 supports
+  - unsupported or unknown → **throws** with a message like "Archive Viewer 0.6.1 supports
     OpenCloud 9.1.0; this server runs 8.0.1. Set allowUnsupportedOpenCloud: true in apps.yaml to
     run it anyway." OpenCloud then records an app loading failure and never registers the app,
     so there's no "Open in Archive Viewer", no file types and no route (see

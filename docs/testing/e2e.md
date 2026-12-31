@@ -116,6 +116,9 @@ minute, 3.04 GiB) and deletes it from the server, the trash and `test-fixtures/`
 - 2026-11-15, helper 0.5.2 built from source (Go 1.27.4, brotli v1.2.7, klauspost/compress v1.20.2)
   with viewer 0.6.0 on OpenCloud 9.1.0: `/health` reports 0.5.2 and ready; all 81 tests and the
   login step passed in 3.6 minutes; `./archive-temp` empty afterwards.
+- 2026-12-30, 0.6.1 build with helper 0.5.3 built from source (Go 1.27.5, lz4 v4.1.35) on OpenCloud
+  9.1.0: `/health` reports 0.5.3 and ready; all 81 tests, including the login step, passed in
+  3.7 minutes; `./archive-temp` empty afterwards.
 - Sanity: with the CSP rewrite removed, the four fallback tests fail (no "worker unavailable"), so
   the simulation is what makes them pass.
 
